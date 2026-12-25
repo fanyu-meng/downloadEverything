@@ -1,6 +1,6 @@
 # downloadEverything
 
-Download video and audio from Bilibili and YouTube. Each platform has its own scripts.
+Download video and audio from Bilibili and YouTube, plus a Spotify podcast attempt. Each platform has its own scripts.
 
 ## Setup
 
@@ -35,3 +35,7 @@ python download_audio.py 'https://www.youtube.com/watch?v=VIDEO_ID'
 ```
 
 Run `python youtube_downloader_app.py` to open the Tkinter app. The optional `download_and_transcribe.py` workflow uses the `openai-whisper` package.
+
+## Spotify
+
+Spotify podcasts are DRM-protected, so direct downloads usually fail. See [spotify/README.md](spotify/README.md).
