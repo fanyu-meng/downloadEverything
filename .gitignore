@@ -20,3 +20,18 @@ cookies.txt
 *.srt
 *.vtt
 *.cmt.xml
+
+# Downloaded media and partial downloads
+*.aac
+*.flac
+*.ogg
+*.opus
+*.wma
+*.m4v
+*.mov
+*.avi
+*.wmv
+*.m4s
+*.part
+*.ytdl
+*.reapeaks
