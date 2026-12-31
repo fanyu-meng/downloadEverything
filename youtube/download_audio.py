@@ -9,7 +9,19 @@ import os
 import argparse
 import sys
 
-def download_audio(url, output_path='downloads', quality='192'):
+if __package__:
+    from .download_options import (
+        add_connection_arguments, connection_options as build_connection_options,
+        parse_connection_options, print_connection_hint,
+    )
+else:
+    from download_options import (
+        add_connection_arguments, connection_options as build_connection_options,
+        parse_connection_options, print_connection_hint,
+    )
+
+
+def download_audio(url, output_path='downloads', quality='192', *, connection_options=None):
     """
     Download YouTube audio to specified directory
     
@@ -17,8 +29,10 @@ def download_audio(url, output_path='downloads', quality='192'):
         url: YouTube video URL
         output_path: Output directory path (default: 'downloads')
         quality: Audio quality in kbps ('192', '256', '320', 'best')
+        connection_options: yt-dlp authentication and JavaScript runtime options
     """
     try:
+        output_path = os.path.expanduser(os.fspath(output_path))
         # Create output directory if it doesn't exist
         if not os.path.exists(output_path):
             os.makedirs(output_path)
@@ -38,16 +52,17 @@ def download_audio(url, output_path='downloads', quality='192'):
             'progress_hooks': [progress_hook],
             'noplaylist': True,
         }
+        ydl_opts.update(build_connection_options() if connection_options is None else connection_options)
         
         # Get video info and download
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
-            print(f"\nTitle: {info['title']}")
-            print(f"Duration: {info['duration']} seconds")
+            print(f"\nTitle: {info.get('title', 'Unknown')}")
+            print(f"Duration: {info.get('duration', 'Unknown')} seconds")
             print(f"Audio quality: {quality} kbps")
             
             print(f"\nStarting download to: {output_path}")
-            ydl.download([url])
+            ydl.process_ie_result(info, download=True)
         
         print(f"\n✓ Download completed! File saved to: {output_path}")
         return True
@@ -55,6 +70,7 @@ def download_audio(url, output_path='downloads', quality='192'):
     except Exception as e:
         print(f"✗ Download error: {str(e)}", file=sys.stderr)
         print(f"Error type: {type(e).__name__}", file=sys.stderr)
+        print_connection_hint(e)
         return False
 
 def progress_hook(d):
@@ -98,8 +114,10 @@ Examples:
                        choices=['192', '256', '320', 'best'],
                        default='192',
                        help='Audio quality in kbps (default: 192)')
+    add_connection_arguments(parser)
     
-    args = parser.parse_args()
+    args, connection_options = parse_connection_options(parser)
     
-    success = download_audio(args.url, args.output, args.quality)
+    success = download_audio(args.url, args.output, args.quality,
+                             connection_options=connection_options)
     sys.exit(0 if success else 1)
